@@ -9,7 +9,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  Platform   Runner            Output artefact
 #  Windows    windows-latest    web-vitals-inspector-<ver>-setup.exe
-#  macOS x64  macos-13          web-vitals-inspector-<ver>-x64.dmg
+#  macOS x64  macos-latest      web-vitals-inspector-<ver>-x64.dmg
 #  macOS arm64 macos-latest     web-vitals-inspector-<ver>-arm64.dmg
 # ─────────────────────────────────────────────────────────────────────────────
 ##############################################################################

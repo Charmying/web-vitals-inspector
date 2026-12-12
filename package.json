@@ -4,7 +4,7 @@
   "description": "Web Vitals Inspector",
   "main": "./out/main/index.js",
   "author": "Web Vitals Inspector",
-  "homepage": "https://github.com/web-vitals-inspector/web-vitals-inspector",
+  "homepage": "https://github.com/Charmying/web-vitals-inspector",
   "scripts": {
     "lint": "eslint --cache .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
