@@ -2,15 +2,15 @@
 
 [English](./README.md) | **繁體中文**
 
-[頁面功能說明](./docs/page-function-description/page-function-description.zh-TW.md) — 各頁面功能簡介
+[功能導覽](./docs/page-function-description/page-function-description.zh-TW.md) — 各畫面的功能說明
 
-一款專業的桌面應用程式，用於大規模審計網站 SEO 與核心網頁指標 (Core Web Vitals)。基於 Electron 構建，可自動爬取整個網站、對每個頁面執行 Lighthouse 分析，並匯出一份完整的多工作表 Excel 報告——提供簡潔的雙語 UI。
+一次檢測整個網站 SEO 與 Core Web Vitals 的桌面應用程式。以 Electron 打造，會找出網站的頁面、逐頁執行 Lighthouse，再把結果匯出成多工作表的 Excel 報告。介面與報告都支援英文與繁體中文。
 
 ---
 
-## 📥 程式下載
+## 📥 下載
 
-每次打上 semver tag 後，GitHub Actions 會自動編譯並發布安裝檔。
+每次推送版本 tag，GitHub Actions 都會自動建置並發布安裝檔。
 點擊下方按鈕即可前往最新 Release 下載：
 
 | 平台 | 下載 |
@@ -19,24 +19,24 @@
 | macOS (Apple Silicon) | [![macOS arm64](https://img.shields.io/badge/下載-macOS_arm64-000000?style=for-the-badge&logo=apple)](https://github.com/Charmying/web-vitals-inspector/releases/latest) |
 | macOS (Intel) | [![macOS x64](https://img.shields.io/badge/下載-macOS_x64-000000?style=for-the-badge&logo=apple)](https://github.com/Charmying/web-vitals-inspector/releases/latest) |
 
-### **💡 安裝提示**
-- **Windows:** 若出現 SmartScreen 警告，請點擊 **「其他資訊」→「仍要執行」**。
-- **macOS:** 下載後將 App 拖移至 **Applications** 資料夾。若提示「無法驗證開發者」，請至
-  **系統設定 → 安全性與隱私權** 點擊 **「仍要開啟」**。
+### 💡 安裝提示
+- **Windows：** 若出現 SmartScreen 警告，請點擊 **「其他資訊」→「仍要執行」**。
+- **macOS：** 下載後將 App 拖移至 **應用程式** 資料夾。若提示「無法驗證開發者」，請至
+  **系統設定 → 隱私權與安全性**，點擊 **「強制打開」**。
 
 ---
 
 ## 功能特色
 
 - **3 種輸入模式** — 爬取整個網站、分析單一 URL，或匯入自訂 URL 清單 (`.txt`)
-- **智慧爬蟲** — 透過 Sitemap、Wayback Machine 和 Puppeteer 遞迴爬取發現 URL，並自動過濾雜訊參數去重
-- **Lighthouse 審計** — 透過 Lighthouse CLI 執行效能、無障礙、最佳實踐及 SEO 四大類別審計，內建重試機制
-- **元資料擷取** — 基於 Puppeteer 擷取標題、Meta 描述、Canonical、OG 標籤、標題結構、圖片、hreflang、Schema 等資訊
-- **6 工作表 Excel 報告** — URL 狀態、執行摘要、主要問題、問題明細、頁面資料、名詞解釋
+- **URL 探索** — 透過 Sitemap、Wayback Machine、Google 與 Bing 搜尋結果，以及 Puppeteer 遞迴爬取找出 URL，並略過只有追蹤參數等雜訊不同的重複 URL
+- **Lighthouse 稽核** — 透過 Lighthouse Node API 稽核效能、無障礙、最佳做法與 SEO 四個類別，每個 URL 最多嘗試 3 次
+- **元資料擷取** — 以 Puppeteer 擷取標題、Meta 描述、Canonical、OG 標籤、標題結構、圖片、hreflang、Schema 等資訊
+- **6 工作表 Excel 報告** — URL 狀態、主管摘要、高頻問題、問題明細、每頁數據、術語解釋
 - **雙語支援** — UI 與報告皆支援中文與英文
-- **深色 / 淺色主題** — 主題偏好持久化儲存
-- **記憶體安全架構** — Chrome Pool 精確維護 3 個 Chrome 實例，每 25 次分析後強制回收進程樹，徹底防止 300+ URL 執行時當機
-- **支援 1000+ URL** — 大批次分析會自動分段執行 (預設每段 200 URLs)，並在段落間觸發 GC，確保長時間任務穩定
+- **深色 / 淺色主題** — 記住你的主題偏好
+- **記憶體安全架構** — 固定 3 個 Chrome 實例執行 Lighthouse，另有 1 個負責擷取元資料；池中的 Chrome 每完成 25 次分析或分析失敗時，會連同子行程一起強制結束並重新啟動，讓 300+ URL 的任務穩定執行
+- **支援 1,000+ 個 URL** — 1,000 個以上的 URL 會自動分段分析，每段 200 個 (可用 `SEO_ANALYSIS_CHUNK_SIZE` 調整)，並在段落間觸發 GC，確保長時間任務穩定
 
 ---
 
@@ -46,15 +46,15 @@
 
 | 工具 | 版本 |
 |------|------|
-| Node.js | >= 18.17.0 |
-| npm | >= 9.0.0 |
+| Node.js | 20.19+ 或 22.12+ |
+| npm | >= 10.0.0 |
 | Git | >= 2.0.0 |
 
 ### 安裝與執行
 
 ```bash
 # Clone 專案
-git clone https://github.com/web-vitals-inspector/web-vitals-inspector.git
+git clone https://github.com/Charmying/web-vitals-inspector.git
 cd web-vitals-inspector
 
 # 安裝依賴 (同時下載 Electron 執行檔)
@@ -73,9 +73,9 @@ npm run build:linux   # AppImage / deb / snap
 ```
 
 平台說明：
-- `build:mac` 只能在 macOS 執行 (Electron Builder 限制)。
+- `build:mac` 只能在 macOS 執行 (`electron-builder` 的限制)。
 - `build:win` 已在 Windows 與 CI 驗證可用。
-- 若要一次產出跨平台可下載安裝檔，請使用下方 release workflow。
+- 若要一次建置各平台的安裝檔，請使用下方的 release workflow。
 
 ---
 
@@ -89,7 +89,7 @@ npm run build:linux   # AppImage / deb / snap
 
 ---
 
-## 技術棧
+## 技術堆疊
 
 | 層級 | 技術 |
 |------|-----|
@@ -99,7 +99,7 @@ npm run build:linux   # AppImage / deb / snap
 | 程式語言 | TypeScript |
 | 樣式 | Tailwind CSS v4 |
 | 網頁爬取 | Puppeteer |
-| 效能審計 | Lighthouse CLI |
+| 網站稽核 | Lighthouse (Node API) |
 | 報告產生 | ExcelJS |
 | HTTP 請求 | Axios |
 
@@ -107,47 +107,47 @@ npm run build:linux   # AppImage / deb / snap
 
 ## CI / CD
 
-專案包含兩個 GitHub Actions 工作流程：
+專案包含三個 GitHub Actions 工作流程：
 
 | 工作流程 | 觸發條件 | 用途 |
 |----------|---------|------|
-| `ci.yml` | 推送或 PR 至 `main`、`develop` | TypeScript 型別檢查 + ESLint |
-| `release.yml` | 推送 semver tag `v*.*.*` | 編譯 Win + macOS (x64 & arm64) 並發布 GitHub Release |
-| `verification.yml` | 手動觸發 | 在 macOS 主機執行 `build:mac` + DMG 可安裝性驗證，並執行 Windows 300+ URL 壓測 |
+| `ci.yml` | 推送至 `master`、`develop`、`feature/**`、`fix/**`；PR 至 `master`、`develop` | 型別檢查、Vite 建置與 ESLint |
+| `release.yml` | 推送 semver tag `v*.*.*` | 建置 Windows 與 macOS (x64 與 arm64) 安裝檔並發布 GitHub Release |
+| `verification.yml` | 手動觸發 | 在 macOS 執行 `build:mac` 並確認 DMG 可以安裝，再於 Windows 以 300+ 個 URL 進行壓力測試 |
 
-發布新版本只需打 tag：
+發布新版本時，建立並推送 tag：
 
 ```bash
 git tag v1.2.3
 git push origin v1.2.3
 ```
 
-GitHub Actions 會自動為所有平台編譯安裝檔並附加至新的 GitHub Release。
+GitHub Actions 會自動建置 Windows 與 macOS 安裝檔，並附加至新的 GitHub Release。
 
-手動備援 (不推 tag 也可發版)：
+手動發布 (不需推送 tag)：
 - 到 Actions 執行 `Build and Release`，輸入 `version` (例如 `1.2.3`)。
 
 完整驗證流程 (手動)：
-- 到 Actions 執行 `Verification`，會自動跑：
-- macOS 主機實跑 `npm run build:mac` + DMG 掛載/簽章檢查
-- Windows 320 URL 分析壓測，並上傳報告 artifact
+- 到 Actions 執行 `Verification`，會執行：
+  - 在 macOS 執行 `npm run build:mac`，並檢查 DMG 能否掛載與簽章
+  - 在 Windows 以 320 個 URL 進行壓力測試，並把報告上傳為 artifact
 
-本機 300+ 壓測 (Windows)：
+本機 300+ 個 URL 壓力測試 (Windows)：
 ```bash
-# 終端 A
+# 終端機 A
 npm run stress:mock-site
 
-# 終端 B
+# 終端機 B
 npm run stress:prepare-urls
 npm run stress:analyzer -- --urls-file=scripts/stress/generated-urls.txt --report-dir=reports/stress --label=local-320
 ```
 
-本機 1000+ 壓測 (建議，含續跑)：
+本機 1,000+ 個 URL 壓力測試 (建議，支援續跑)：
 ```bash
-# 終端 A
+# 終端機 A
 npm run stress:mock-site
 
-# 終端 B
+# 終端機 B
 npm run stress:prepare-urls -- --count=1200
 npm run stress:analyzer -- --urls-file=scripts/stress/generated-urls.txt --report-dir=reports/stress --label=local-1200 --chunk-size=200
 
@@ -158,5 +158,5 @@ npm run stress:analyzer:resume -- --urls-file=scripts/stress/generated-urls.txt 
 說明：
 - 每個分段完成後會寫入 checkpoint：`reports/stress/<label>.checkpoint.json`。
 - 續跑模式只會略過已成功產生 Lighthouse 結果的 URL。
-- `npm run stress:mock-site` 現在會提供動態 `/page/<n>` 路由，因此 1000+ 產生 URL 不會再溢出舊的 360 頁測試夾具。
-- 可在 `Verification` workflow 輸入 `stress_url_count` (例如 `1200`) 驗證大流量場景。
+- `npm run stress:mock-site` 會提供動態 `/page/<n>` 路由，即使產生超過 1,000 個 URL，每個也都對應到實際頁面。
+- 要在 CI 驗證大量 URL 的情境，可在 `Verification` workflow 設定 `stress_url_count` (例如 `1200`)。

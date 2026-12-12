@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](./DEVELOPMENT.zh-TW.md)
 
-This document explains the project's development environment setup, development guidelines, and common troubleshooting solutions.
+This document covers environment setup, development guidelines, and troubleshooting.
 
 ---
 
@@ -24,8 +24,8 @@ This document explains the project's development environment setup, development 
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| Node.js | >= 18.17.0 | Required for Electron 39 |
-| npm | >= 9.0.0 | Bundled with Node.js |
+| Node.js | 20.19+ or 22.12+ | Required by Vite 7 and electron-vite 5; Electron bundles its own Node.js at runtime |
+| npm | >= 10.0.0 | Bundled with Node.js |
 | Git | >= 2.0.0 | Version control |
 
 ### Recommended VS Code Extensions
@@ -60,7 +60,7 @@ sudo apt-get install -y \
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Charmying/web-vitals-inspector.git
 cd web-vitals-inspector
 ```
 
@@ -78,15 +78,15 @@ npm install
 npm run dev
 ```
 
-The development app will launch automatically. It uses `electron-vite`'s HMR — changes to `src/renderer/` are reflected instantly; changes to `src/main/` or `src/preload/` require restarting the dev command.
+The app launches automatically in development mode. It uses `electron-vite`'s HMR — changes to `src/renderer/` are reflected instantly; changes to `src/main/` or `src/preload/` require restarting the dev command.
 
 ### 4. Verify the Setup
 
-Confirm the window opens with:
-- ✅ UI renders correctly in the chosen locale
-- ✅ Theme toggle switches between dark and light
-- ✅ Help modal opens and closes
-- ✅ URL input field and mode selector are responsive
+Check that the window opens and that:
+- ✅ The UI renders in the chosen language
+- ✅ The theme toggle switches between dark and light
+- ✅ The help dialog opens and closes
+- ✅ The URL field and mode selector respond to input
 
 ---
 
@@ -94,22 +94,22 @@ Confirm the window opens with:
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Electron app in development mode with HMR |
-| `npm run build` | Run type-check then build all three processes (main, preload, renderer) |
+| `npm run dev` | Start the Electron app in development mode with HMR |
+| `npm run build` | Type-check, then build all three processes (main, preload, renderer) |
 | `npm run typecheck` | Run `tsc --noEmit` for both `node` and `web` configs |
 | `npm run typecheck:node` | Type-check main + preload |
 | `npm run typecheck:web` | Type-check renderer |
 | `npm run lint` | Run ESLint across the whole project |
 | `npm run start` | Preview the last production build |
-| `npm run build:unpack` | Build and extract without packaging (useful for debugging) |
-| `npm run build:win` | Build Windows installer (`.exe` NSIS setup) |
-| `npm run build:mac` | Build macOS disk image (`.dmg`, macOS host required) |
+| `npm run build:unpack` | Build an unpacked app without an installer (useful for debugging) |
+| `npm run build:win` | Build the Windows installer (`.exe`, NSIS) |
+| `npm run build:mac` | Build the macOS disk image (`.dmg`; requires macOS) |
 | `npm run build:linux` | Build Linux packages (AppImage, snap, deb) |
-| `npm run stress:mock-site` | Start local mock website for stress testing |
-| `npm run stress:prepare-urls` | Generate 320 local URLs for 300+ stress runs |
-| `npm run stress:prepare-urls:1200` | Generate 1200 local URLs for high-volume stability tests |
-| `npm run stress:analyzer -- --urls-file=...` | Run analyzer stress mode and emit JSON/Markdown report |
-| `npm run stress:analyzer:resume -- --urls-file=...` | Resume analyzer stress mode from checkpoint after interruption |
+| `npm run stress:mock-site` | Start a local mock site for stress testing |
+| `npm run stress:prepare-urls` | Generate 320 local URLs for 300+ URL stress tests |
+| `npm run stress:prepare-urls:1200` | Generate 1,200 local URLs for high-volume stability tests |
+| `npm run stress:analyzer -- --urls-file=...` | Run the analyzer stress test and write a JSON/Markdown report |
+| `npm run stress:analyzer:resume -- --urls-file=...` | Resume an interrupted stress test from its checkpoint |
 
 ---
 
@@ -119,7 +119,7 @@ Confirm the window opens with:
 
 ```bash
 # 1. Pull the latest changes
-git pull origin main
+git pull origin master
 
 # 2. Install any new dependencies
 npm install
@@ -135,14 +135,14 @@ npm run typecheck
 
 # 6. Commit
 git add .
-git commit -m "feature: describe the change"
+git commit -m "feat: describe the change"
 git push
 ```
 
 ### Git Branch Strategy
 
 ```
-main                    # Production-ready code
+master                  # Production-ready code
   ├─ feature/xxx        # New features
   ├─ fix/xxx            # Bug fixes
   └─ docs/xxx           # Documentation updates
@@ -154,17 +154,19 @@ Format: `<type>: <description>`
 
 | Type | When to use |
 |------|-------------|
-| `feature` | New feature or enhancement |
+| `feat` | New feature or enhancement |
 | `fix` | Bug fix |
 | `docs` | Documentation changes only |
 | `refactor` | Code change that is not a feature or fix |
+| `perf` | Performance improvement |
+| `build` | Build or packaging changes |
 | `style` | Code formatting, no logic change |
 | `chore` | Dependency updates, config changes |
 
 ```bash
 # Good examples
-feature: add abort button to analysis step
-fix: resolve Lighthouse binary path on Linux
+feat: add abort button to analysis step
+fix: strip the UTF-8 BOM from uploaded URL lists
 docs: add troubleshooting section to DEVELOPMENT.md
 chore: update Puppeteer to 24.x
 
@@ -239,7 +241,7 @@ ipcMain.handle('seo:start-crawl', async (event, rootUrl: string) => {
 
 1. Add the channel handler in `src/main/ipc-handlers.ts`
 2. Add the invocation function in `src/preload/index.ts`
-3. Update the type declaration in `src/preload/index.d.ts`
+3. Update the type declaration in `src/preload/index.d.ts`, and put result types shared with the main process in `src/shared/ipc.ts`
 4. Call `window.api.<newMethod>()` from the renderer
 
 ### Tailwind CSS / Styling
@@ -252,7 +254,7 @@ This project uses Tailwind CSS v4. Class names are applied inline in JSX; global
   Submit
 </button>
 
-// ✅ Use CSS variables for theming (defined in globals.css)
+// ✅ Use CSS variables for theming (defined in `styles/index.css`)
 // ✅ The `dark` class on <html> triggers dark mode
 ```
 
@@ -264,9 +266,9 @@ This project uses Tailwind CSS v4. Class names are applied inline in JSX; global
 
 - macOS builds require a macOS host machine
 - Windows builds can be done on Windows or via CI
-- Linux builds can be done on Linux or via CI
-- Code signing is not configured by default — add certificates for production
-- **Chrome is required at build time.** If `.puppeteer-cache/` is absent, `build/before-build.js` (an `electron-builder` `beforeBuild` hook) will automatically run `npx puppeteer browsers install chrome` before packaging begins. No manual step is needed.
+- Linux builds can be done on Linux; no CI workflow builds them
+- macOS builds get free ad-hoc signing from `build/afterSign.js`; there's no Developer ID signing or notarization, and Windows builds are unsigned
+- **Chrome is required at build time.** If `.puppeteer-cache/` is absent, `build/before-build.js` (an `electron-builder` `beforeBuild` hook) automatically runs `npx puppeteer browsers install chrome` before packaging begins. No manual step is needed.
 
 ### Build Output
 
@@ -276,7 +278,7 @@ After running a build command, outputs appear in `dist/`:
 dist/
 ├── win-unpacked/                           # Unpacked Windows app
 ├── web-vitals-inspector-1.0.0-setup.exe    # Windows installer
-├── web-vitals-inspector-1.0.0.dmg          # macOS image
+├── web-vitals-inspector-1.0.0-<arch>.dmg   # macOS image (arm64 or x64)
 └── web-vitals-inspector-1.0.0.AppImage     # Linux AppImage
 ```
 
@@ -286,45 +288,47 @@ The distribution is configured in `electron-builder.yml`. Key settings:
 
 | Setting | Value | Notes |
 |---------|-------|-------|
-| `appId` | `com.electron.app` | Change to your own reverse-domain ID |
+| `appId` | `com.webvitalsinspector.app` | Also set as the Windows AppUserModelID in `src/main/index.ts` |
 | `productName` | `Web Vitals Inspector` | Displayed in OS install dialogs |
-| `asarUnpack` | `resources/**` | Unpacked alongside the asar archive |
+| `asar` | `false` | Lets Lighthouse load its own modules from `node_modules` at runtime |
+| `extraResources` | `.puppeteer-cache` → `puppeteer-cache` | Bundles Chrome into the app |
+| `beforeBuild` / `afterSign` | `build/before-build.js` / `build/afterSign.js` | Downloads Chrome if missing; ad-hoc signs the macOS app |
 | `nsis.createDesktopShortcut` | `always` | Windows only |
 
 ### External Dependencies at Runtime
 
-`electron-builder.yml` does **not** bundle `puppeteer`, `lighthouse`, `exceljs`, or `axios` into the app's asar archive. They remain as `node_modules` alongside the packaged app. This is correct — Electron requires native modules and large CLIs to stay outside the asar.
+`puppeteer`, `lighthouse`, `exceljs`, and `axios` are not bundled into the main-process build. `rollupOptions.external` in `electron.vite.config.ts` leaves them as runtime imports, and with `asar: false` they ship as plain `node_modules` inside the packaged app.
 
-The `rollupOptions.external` in `electron.vite.config.ts` tells Vite to leave these imports as Node.js `require()` calls rather than bundling them.
+Lighthouse 13 is ESM-only, so the analyzer loads it with a dynamic `import()`. The config sets `dynamicImportInCjs: true` to keep that call a native `import()`; converted to `require()`, it throws `ERR_REQUIRE_ESM` and every score comes back N/A.
 
 ### Automated Release via GitHub Actions
 
-Push a semver tag to trigger the `release.yml` workflow, which builds all platforms and publishes a GitHub Release:
+Push a semver tag to trigger the `release.yml` workflow, which builds the Windows and macOS installers and publishes a GitHub Release:
 
 ```bash
 git tag v1.2.3
 git push origin v1.2.3
 ```
 
-The workflow caches the Puppeteer Chrome binary (keyed on `.puppeteerrc.cjs` + `package-lock.json`) to keep build times fast.
+The workflow caches the Puppeteer Chrome binary (keyed on `.puppeteerrc.cjs` + `package-lock.json`) to keep builds fast.
 
-You can also run release automation manually via `workflow_dispatch`:
+You can also start a release manually through `workflow_dispatch`:
 - Open Actions → `Build and Release`
-- Input `version` such as `1.2.3` (the workflow normalizes it to `v1.2.3`)
+- Enter a `version` such as `1.2.3` (the workflow normalizes it to `v1.2.3`)
 
-### Verification Workflow (macOS + 300+ stress)
+### Verification Workflow (macOS and 300+ URL Stress Test)
 
-Run the `Verification` workflow manually to execute both checks with artifacts:
-- macOS host `npm run build:mac`
-- DMG mount + `.app` presence + `codesign --verify`
-- Windows 320-URL analyzer stress test
-- Stress report upload (`reports/stress/*.json` and `*.md`)
+Run the `Verification` workflow manually to run these checks and keep the artifacts:
+- `npm run build:mac` on macOS
+- Mount the DMG, check that the `.app` is present, and run `codesign --verify`
+- A Windows stress test with 320 URLs
+- Upload the stress reports (`reports/stress/*.json` and `*.md`)
 
 For high-volume CI validation, set `stress_url_count` when manually running `Verification`:
-- Example: `1200` to validate 1000+ URL behavior
-- The workflow will generate that many URLs and run chunked analyzer stress mode
+- For example, `1200` tests a run of 1,000+ URLs
+- The workflow generates that many URLs and runs the stress test in chunks
 
-### 1000+ URL Local Stability Run
+### Local Stability Run with 1,000+ URLs
 
 Recommended commands (Windows):
 
@@ -346,19 +350,19 @@ npm run stress:analyzer -- --urls-file=scripts/stress/generated-urls.txt --repor
 #### Checkpoint Behavior
 
 - A checkpoint file is updated after each chunk at `reports/stress/<label>.checkpoint.json`.
-- Resume mode (`--resume`) skips only URLs with a successful Lighthouse result and continues pending chunks only.
+- Resume mode (`--resume`) skips URLs that already have a successful Lighthouse result and continues with the remaining chunks.
 - Use `--clear-checkpoint` to discard the checkpoint and start fresh for the same label.
-- Stress reports now distinguish `processed`, `successful`, and `failed` URLs so partial audit failures are visible.
+- Stress reports distinguish `processed`, `successful`, and `failed` URLs so partial audit failures are visible.
 
 #### Mock Site Fixture
 
-- `npm run stress:mock-site` now serves dynamic `/page/<n>` routes for any positive page number.
+- `npm run stress:mock-site` serves dynamic `/page/<n>` routes for any positive page number.
 - `STRESS_MOCK_PAGES` controls sitemap length, not route validity.
-- This avoids invalid 1000+ stress runs where generated URLs exceeded the mock fixture's old 360-page cap.
+- As a result, runs of 1,000+ URLs never hit 404 pages that would skew the results.
 
 #### Chrome Pool Architecture
 
-The analyzer uses a **fixed pool of 3 Chrome instances** to bound memory growth on 1000+ URL runs. Key parameters are tuned through empirical testing:
+The analyzer uses a **fixed pool of 3 Chrome instances** to bound memory growth on 1,000+ URL runs. Key parameters were tuned through testing:
 
 | Parameter | Value | Rationale |
 |-----------|-------|-----------|
@@ -366,13 +370,13 @@ The analyzer uses a **fixed pool of 3 Chrome instances** to bound memory growth 
 | `RECYCLE_AFTER_USES` | 25 | V8 heap within Chrome accumulates page garbage; recycling every 25 uses prevents unbounded heap fragmentation |
 | `PAUSE_HEAP_FRACTION` | 0.80 | When the Node.js heap exceeds 80% of the `--max-old-space-size` limit, pause URL acquisition to force GC |
 | `RESUME_HEAP_FRACTION` | 0.60 | Resume acquisition when heap drops below 60% |
-| Analysis Chunk Size | 200 | Per-chunk GC reclaims 5–15 MB LHR objects; 200 URLs per chunk keeps peak memory <1.5 GB |
+| Analysis Chunk Size | 200 (runs of 1,000+ URLs) | GC after each chunk reclaims LHR objects of 5–15 MB each; 200 URLs per chunk keeps peak memory under 1.5 GB |
 
 **Memory Reclamation Flow:**
-1. Pool enforces `waitForMemoryBudget()` before acquiring a Chrome slot if heap ≥ 80%.
-2. LHR (Lighthouse Report) objects are immediately discarded after slim extraction (LHR can be 5–15 MB each).
+1. If the heap is at or above 80%, the pool calls `waitForMemoryBudget()` before handing out a Chrome slot.
+2. LHR (Lighthouse Report) objects are discarded as soon as the slim fields are extracted (each LHR can be 5–15 MB).
 3. GC is triggered after every `PARALLEL_WORKERS` URLs and after every chunk completion.
-4. When a Chrome instance reaches `RECYCLE_AFTER_USES` (25), the entire process tree is OS-level force-killed (not graceful close) to ensure no orphaned sub-processes remain.
+4. When a Chrome instance reaches `RECYCLE_AFTER_USES` (25) or fails an audit, its entire process tree is force-killed at the OS level (not closed gracefully), so no orphaned child processes remain.
 
 ---
 
@@ -404,19 +408,21 @@ npx puppeteer browsers install chrome
 
 > **Note:** `.puppeteer-cache/` is listed in `.gitignore`. Every developer must run `npm install` after cloning to populate it before building or packaging.
 
-If running in a sandboxed environment, the `--no-sandbox` flag is already included in the Puppeteer launch args.
+If you run in a sandboxed environment, note that the Puppeteer launch args already include `--no-sandbox`.
 
-### Lighthouse Not Found
+### Lighthouse Scores Are All N/A
 
-The analyzer looks for the Lighthouse binary in multiple candidate paths. If it still fails:
+The analyzer loads Lighthouse with a dynamic `import()`. If that fails, the terminal shows `[analyzer] Failed to load Lighthouse` and no URL gets scores.
 
 ```bash
 # Verify Lighthouse is installed
-./node_modules/.bin/lighthouse --version
+npm ls lighthouse
 
-# If missing, reinstall
-npm install lighthouse
+# If missing, reinstall dependencies
+npm install
 ```
+
+Also check that `dynamicImportInCjs` is still `true` in `electron.vite.config.ts`.
 
 ### Type Errors After Pulling
 
@@ -442,7 +448,7 @@ npm run dev
 
 ### Excel Report Is Empty or Corrupted
 
-This usually means the analysis step completed but no `AnalysisResult` data was stored. Check the dev-tools console (`Ctrl+Shift+I` in the Electron window) for IPC errors in the `seo:start-analysis` handler.
+This usually means the analysis step completed but no `AnalysisResult` data was stored. The `seo:start-analysis` handler runs in the main process, so its errors are printed to the terminal running `npm run dev` (look for `[ipc]` and `[analyzer]` lines), not to the window's DevTools console.
 
 ### ESLint Shows Many Errors After Updating Dependencies
 

@@ -1,65 +1,65 @@
-# Page Function Description
+# Feature Guide
 
 **English** | [繁體中文](./page-function-description.zh-TW.md)
 
-This document provides a brief introduction to the functionality of each page.
+A quick look at what each screen does.
 
 ---
 
 ## Step 1 - Input
 
-Choose to crawl an entire website, a single URL, or import a custom `.txt` file containing your URLs.
+Crawl an entire website, analyze a single URL, or import a `.txt` file with your own list of URLs.
 
 <p align="center">
-    <img src="../../Image/en/001.png">
+    <img src="../../Image/en/001.png" alt="Input screen">
     <br />
-    The default setting is to crawl the entire website.
+    Crawling the entire website is selected by default.
 </p>
 
 ---
 
 ## Step 2 - URL List
 
-Generates a list of the target URLs.
+Review the URLs that were found.
 
 <p align="center">
-    <img src="../../Image/en/002.png">
+    <img src="../../Image/en/002.png" alt="URL list screen">
     <br />
-    From the top right corner, you can download either the URLs specifically flagged for SEO issues, or export the complete URL list.
+    Use the buttons at the top right to download the SEO URLs or the full URL list.
 </p>
 
 ---
 
 ## Step 3 - Settings
 
-Configure the settings for your analysis.
+Set up the analysis.
 
 <p align="center">
-    <img src="../../Image/en/003.png">
+    <img src="../../Image/en/003.png" alt="Settings screen">
     <br />
-    You can choose to export the final Excel report in either English or Chinese.
+    Choose whether the Excel report is in English or Traditional Chinese.
 </p>
 
 ---
 
 ## Step 4 - Running
 
-Starts the performance auditing and analysis.
+Lighthouse audits each page.
 
 <p align="center">
-    <img src="../../Image/en/004.png">
+    <img src="../../Image/en/004.png" alt="Running screen">
     <br />
-    Waiting for the audit and analysis to finish.
+    Wait for the audits to finish. You can abort at any time and still save a partial report.
 </p>
 
 ---
 
 ## Step 5 - Complete
 
-Analysis complete.
+The analysis is done.
 
 <p align="center">
-    <img src="../../Image/en/005.png">
+    <img src="../../Image/en/005.png" alt="Complete screen">
     <br />
-    You can now download the generated Excel report.
+    Save the Excel report.
 </p>
