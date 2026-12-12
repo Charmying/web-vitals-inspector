@@ -362,7 +362,7 @@ export async function crawlUrls(rootUrl: string, onProgress: (p: CrawlProgress) 
 
   try {
     // Phase 1: Seed collection
-    onProgress({ phase: 'seeds', current: 0, total: 4, message: locale === 'zh' ? '收集種子 URL (Sitemap)...' : 'Collecting seed URLs (Sitemap)...' })
+    onProgress({ phase: 'seeds', current: 0, total: 4, message: locale === 'zh' ? '收集種子網址 (Sitemap 與 Wayback Machine)...' : 'Collecting seed URLs (sitemaps and the Wayback Machine)...' })
 
     const [sitemapUrls, waybackUrls] = await Promise.all([
       fetchSitemapUrls(ROOT_URL, ROOT_HOST_NO_WWW, analyzer),
@@ -371,7 +371,7 @@ export async function crawlUrls(rootUrl: string, onProgress: (p: CrawlProgress) 
 
     if (abortSignal?.aborted) throw new Error('Aborted')
 
-    onProgress({ phase: 'seeds', current: 2, total: 4, message: locale === 'zh' ? '搜尋引擎種子 (Google/Bing)...' : 'Collecting seeds from search engines (Google/Bing)...' })
+    onProgress({ phase: 'seeds', current: 2, total: 4, message: locale === 'zh' ? '從搜尋引擎收集種子網址 (Google/Bing)...' : 'Collecting seeds from search engines (Google/Bing)...' })
 
     const [googleUrls, bingUrls] = await Promise.all([
       fetchSearchEngineUrls(browser, 'google', DOMAIN, ROOT_URL, ROOT_HOST_NO_WWW, analyzer),
@@ -396,7 +396,7 @@ export async function crawlUrls(rootUrl: string, onProgress: (p: CrawlProgress) 
       phase: 'seeds',
       current: 4,
       total: 4,
-      message: locale === 'zh' ? `種子收集完成：${queue.length} 個 URL` : `Seeds collected: ${queue.length} URLs`
+      message: locale === 'zh' ? `種子收集完成：${queue.length} 個網址` : `Seeds collected: ${queue.length} URLs`
     })
 
     // Phase 2: Recursive crawl
@@ -445,7 +445,7 @@ export async function crawlUrls(rootUrl: string, onProgress: (p: CrawlProgress) 
         phase: 'crawl',
         current: visited.size,
         total: visited.size + queue.length,
-        message: locale === 'zh' ? `已爬取 ${visited.size} 頁 / 佇列 ${queue.length}` : `Crawled ${visited.size} pages / Queue ${queue.length}`
+        message: locale === 'zh' ? `已爬取 ${visited.size} 頁 / 佇列中 ${queue.length} 頁` : `Crawled ${visited.size} pages / ${queue.length} in queue`
       })
 
       await new Promise((r) => setTimeout(r, 50))
@@ -495,7 +495,7 @@ export async function crawlUrls(rootUrl: string, onProgress: (p: CrawlProgress) 
       phase: 'done',
       current: visited.size,
       total: visited.size,
-      message: locale === 'zh' ? `爬取完成！共 ${visited.size} 個 URL，${seoImpactUrls.length} 個 SEO 審計 URL` : `Crawl complete! ${visited.size} URLs, ${seoImpactUrls.length} SEO audit URLs`
+      message: locale === 'zh' ? `爬取完成！共 ${visited.size} 個網址，其中 ${seoImpactUrls.length} 個為 SEO 稽核網址` : `Crawl complete! ${visited.size} URLs, ${seoImpactUrls.length} SEO audit URLs`
     })
 
     return { seoUrls: seoImpactUrls, allUrls, urlStatusData }

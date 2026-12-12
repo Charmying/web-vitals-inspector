@@ -78,7 +78,7 @@ export async function generateExcelReport(urlStatusData: UrlStatusEntry[] | null
           entry.url,
           entry.status ?? labels_noData(locale),
           entry.redirectTo ?? '',
-          entry.label
+          URL_STATUS_LABELS[entry.label]?.(labels) ?? entry.label
         ])
       }
     }
@@ -202,6 +202,15 @@ function generatePageDataSheet( wb: ExcelJS.Workbook, sheetName: string, results
   ws.getColumn(1).width = 60
 }
 
+/** Crawler status labels (always English) mapped to the report's language */
+const URL_STATUS_LABELS: Record<string, (l: ReturnType<typeof getLabels>) => string> = {
+  '✅ OK': (l) => l.statusOk,
+  '↩️ Redirect': (l) => l.statusRedirect,
+  '⚠ 4xx': (l) => l.status4xx,
+  '💀 5xx': (l) => l.status5xx,
+  '❌ Error': (l) => l.statusErr
+}
+
 function labels_noData(locale: Locale): string {
   return locale === 'zh' ? '(無)' : '(N/A)'
 }
@@ -296,7 +305,7 @@ function generateIssuesSheet(wb: ExcelJS.Workbook, sheetName: string, results: A
     const p0Issues: [boolean, string, string, string][] = [
       [!metaObj.canonical, 'missing-canonical', locale === 'zh' ? '缺少 Canonical 標籤' : 'Missing Canonical tag', locale === 'zh' ? '重複內容分散 PageRank' : 'Duplicate content dilutes PageRank'],
       [!!metaObj.robots?.includes('noindex'), 'noindex-page', locale === 'zh' ? '頁面設有 noindex' : 'Page has noindex', locale === 'zh' ? '完全不出現在搜尋結果' : 'Completely invisible in search results'],
-      [!!metaObj.robots?.includes('nofollow'), 'page-nofollow', locale === 'zh' ? '頁面設有全頁 nofollow' : 'Page has full nofollow', locale === 'zh' ? 'PageRank 無法流動' : 'PageRank flow interrupted'],
+      [!!metaObj.robots?.includes('nofollow'), 'page-nofollow', locale === 'zh' ? '頁面設有全頁 nofollow' : 'Page-wide nofollow', locale === 'zh' ? 'PageRank 無法流動' : 'PageRank flow interrupted'],
       [!metaObj.title, 'missing-title', locale === 'zh' ? '缺少 Title 標籤' : 'Missing Title tag', locale === 'zh' ? '嚴重影響 SERP 排名' : 'Severe SERP ranking impact']
     ]
     for (const [cond, id, title, desc] of p0Issues) {
@@ -329,7 +338,7 @@ function generateIssuesSheet(wb: ExcelJS.Workbook, sheetName: string, results: A
       [!!descMeta.description && descLen < 50, 'desc-too-short', `Description ${locale === 'zh' ? '過短' : 'too short'} (${descLen})`, locale === 'zh' ? '說明不完整' : 'Incomplete description'],
       [descLen > 160, 'desc-too-long', `Description ${locale === 'zh' ? '過長' : 'too long'} (${descLen})`, locale === 'zh' ? 'SERP 被截斷' : 'Truncated in SERP'],
       [h1Count === 0, 'missing-h1', locale === 'zh' ? '缺少 H1 標題' : 'Missing H1 heading', locale === 'zh' ? '主題訊號缺失' : 'Topic signals missing'],
-      [h1Count > 1, 'multiple-h1', `H1 ${locale === 'zh' ? '過多' : 'too many'} (${h1Count})`, locale === 'zh' ? '主題訊號分散' : 'Topic signals diluted'],
+      [h1Count > 1, 'multiple-h1', `${locale === 'zh' ? 'H1 過多' : 'Too many H1s'} (${h1Count})`, locale === 'zh' ? '主題訊號分散' : 'Topic signals diluted'],
       [h2Count === 0, 'missing-h2', locale === 'zh' ? '缺少 H2 標題' : 'Missing H2 headings', locale === 'zh' ? '內容結構不清晰' : 'Unclear content structure'],
       [imgNoAlt > 0, 'img-missing-alt', `${imgNoAlt} ${locale === 'zh' ? '張圖片缺少 alt' : 'images missing alt'}`, locale === 'zh' ? '圖片搜尋流量損失' : 'Image search traffic loss'],
       [wordCount < 300, 'thin-content', `${locale === 'zh' ? '內容過薄' : 'Thin content'} (${wordCount} ${locale === 'zh' ? '字' : 'words'})`, locale === 'zh' ? 'Google 低品質判定' : 'Google low-quality assessment']
@@ -354,7 +363,7 @@ function generateIssuesSheet(wb: ExcelJS.Workbook, sheetName: string, results: A
       [((m as { hreflangLinks?: string[] }).hreflangLinks ?? []).length === 0, 'missing-hreflang', locale === 'zh' ? '無 hreflang 標籤' : 'No hreflang tags', locale === 'zh' ? '語系對應錯誤' : 'Language mapping errors'],
       [((m as { schemas?: string[] }).schemas ?? []).length === 0, 'missing-schema', locale === 'zh' ? '無 Schema.org 結構化資料' : 'No Schema.org structured data', locale === 'zh' ? 'Rich Snippet 損失' : 'Rich Snippet loss'],
       [!(m as { hasOgImage?: boolean }).hasOgImage, 'missing-og-image', locale === 'zh' ? '缺少 og:image' : 'Missing og:image', locale === 'zh' ? '社群分享無圖' : 'No image on social share'],
-      [!(m as { hasOgTitle?: boolean }).hasOgTitle, 'missing-og-title', locale === 'zh' ? '缺少 og:title' : 'Missing og:title', locale === 'zh' ? '社群分享標題錯誤' : 'Wrong social share title'],
+      [!(m as { hasOgTitle?: boolean }).hasOgTitle, 'missing-og-title', locale === 'zh' ? '缺少 og:title' : 'Missing og:title', locale === 'zh' ? '社群分享可能顯示錯誤標題' : 'Social shares may show the wrong title'],
       [!(m as { hasOgDesc?: boolean }).hasOgDesc, 'missing-og-description', locale === 'zh' ? '缺少 og:description' : 'Missing og:description', locale === 'zh' ? '社群分享無說明' : 'No social share description'],
       [(m as { internalLinkCount?: number }).internalLinkCount === 0, 'no-internal-links', locale === 'zh' ? '無內部連結' : 'No internal links', locale === 'zh' ? 'PageRank 無法流動' : 'PageRank cannot flow']
     ]
@@ -420,7 +429,7 @@ function generateTopIssuesSheet(wb: ExcelJS.Workbook, sheetName: string, results
     if (!hasMeta) continue
     const metaRules: [boolean, string, string, string][] = [
       [!metaObj.canonical, 'missing-canonical', locale === 'zh' ? '缺少 Canonical' : 'Missing Canonical', 'P0'],
-      [!!metaObj.robots?.includes('noindex'), 'noindex-page', locale === 'zh' ? '頁面 noindex' : 'Page noindex', 'P0'],
+      [!!metaObj.robots?.includes('noindex'), 'noindex-page', locale === 'zh' ? '頁面設有 noindex' : 'Page is noindex', 'P0'],
       [!metaObj.title, 'missing-title', locale === 'zh' ? '缺少 Title' : 'Missing Title', 'P0'],
       [!metaObj.viewport, 'missing-viewport', locale === 'zh' ? '缺少 Viewport' : 'Missing Viewport', 'P1'],
       [!metaObj.description, 'missing-description', locale === 'zh' ? '缺少 Description' : 'Missing Description', 'P2'],
@@ -429,9 +438,9 @@ function generateTopIssuesSheet(wb: ExcelJS.Workbook, sheetName: string, results
       [!!metaObj.description && metaObj.description.length < 50, 'desc-too-short', locale === 'zh' ? 'Description 過短' : 'Description too short', 'P2'],
       [(metaObj.description?.length ?? 0) > 160, 'desc-too-long', locale === 'zh' ? 'Description 過長' : 'Description too long', 'P2'],
       [(metaObj.h1Count ?? 0) === 0, 'missing-h1', locale === 'zh' ? '缺少 H1' : 'Missing H1', 'P2'],
-      [(metaObj.h1Count ?? 0) > 1, 'multiple-h1', locale === 'zh' ? 'H1 過多' : 'Too many H1', 'P2'],
+      [(metaObj.h1Count ?? 0) > 1, 'multiple-h1', locale === 'zh' ? 'H1 過多' : 'Too many H1s', 'P2'],
       [(metaObj.h2Count ?? 0) === 0, 'missing-h2', locale === 'zh' ? '缺少 H2 標題' : 'Missing H2 headings', 'P2'],
-      [(metaObj.imgNoAlt ?? 0) > 0, 'img-missing-alt', locale === 'zh' ? '圖片缺 alt' : 'Images missing alt', 'P2'],
+      [(metaObj.imgNoAlt ?? 0) > 0, 'img-missing-alt', locale === 'zh' ? '圖片缺少 alt' : 'Images missing alt', 'P2'],
       [(metaObj.wordCount ?? 999) < 300, 'thin-content', locale === 'zh' ? '內容過薄' : 'Thin content', 'P2'],
       [(metaObj.schemas ?? []).length === 0, 'missing-schema', locale === 'zh' ? '無 Schema' : 'No Schema', 'P3'],
       [!metaObj.hasOgImage, 'missing-og-image', locale === 'zh' ? '缺少 og:image' : 'Missing og:image', 'P3'],
@@ -530,7 +539,7 @@ function generateExecSummarySheet(wb: ExcelJS.Workbook, sheetName: string, resul
       if (a.score !== 1 && a.score != null && !['notApplicable', 'manual', 'informative'].includes(a.scoreDisplayMode)) freq[a.title] = (freq[a.title] || 0) + 1
     })
   })
-  const top5 = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([t, c]) => locale === 'zh' ? `${t} (${c}頁)` : `${t} (${c} pages)`).join(locale === 'zh' ? '；' : '; ')
+  const top5 = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([t, c]) => locale === 'zh' ? `${t} (${c} 頁)` : `${t} (${c} pages)`).join(locale === 'zh' ? '；' : '; ')
   const withPerf = results.filter((r) => r.lhr?.categories?.performance?.score != null)
   const withSeo = results.filter((r) => r.lhr?.categories?.seo?.score != null)
   const best = withPerf.length ? withPerf.reduce((a, b) => (a.lhr!.categories.performance.score ?? 0) > (b.lhr!.categories.performance.score ?? 0) ? a : b).url : '-'
@@ -567,19 +576,19 @@ function generateExecSummarySheet(wb: ExcelJS.Workbook, sheetName: string, resul
         : '🔴 Lighthouse failed on every page. Fix the execution environment, Chrome availability, or site accessibility before interpreting the report.')
     : locale === 'zh'
       ? (p0Total > 0
-          ? `🔴 發現 ${p0Total} 個 P0 緊急問題 (Indexing 層)，直接阻擋 Google 索引，需立即修復。${coverageWarning ? ` ${coverageWarning}` : ''}`
+          ? `🔴 發現 ${p0Total} 個 P0 緊急問題 (索引層)，會直接阻擋 Google 索引，請立即修復。${coverageWarning ? ` ${coverageWarning}` : ''}`
           : avgPerf != null && avgPerf < 50
             ? `🔴 整體效能偏弱 (平均 ${avgPerf})，LCP 與 JS 阻塞嚴重，建議優先優化前端載入策略。${coverageWarning ? ` ${coverageWarning}` : ''}`
             : avgPerf != null && avgPerf < 75
               ? `🟡 整體效能中等 (平均 ${avgPerf})，建議處理 LCP、未使用 JS 及缺失的 Schema。${coverageWarning ? ` ${coverageWarning}` : ''}`
               : `🟢 整體效能良好 (平均 ${avgPerf})，維持現有水準，持續監控 CLS 與 INP。${coverageWarning ? ` ${coverageWarning}` : ''}`)
       : (p0Total > 0
-          ? `🔴 Found ${p0Total} P0 critical issues (Indexing layer) directly blocking Google indexing. Fix immediately.${coverageWarning ? ` ${coverageWarning}` : ''}`
+          ? `🔴 Found ${p0Total} critical P0 issues that block Google indexing. Fix them right away.${coverageWarning ? ` ${coverageWarning}` : ''}`
           : avgPerf != null && avgPerf < 50
-            ? `🔴 Overall performance is weak (avg ${avgPerf}). LCP and JS blocking are severe. Prioritize frontend optimization.${coverageWarning ? ` ${coverageWarning}` : ''}`
+            ? `🔴 Overall performance is weak (avg ${avgPerf}). LCP and JS blocking are severe. Optimize frontend loading first.${coverageWarning ? ` ${coverageWarning}` : ''}`
             : avgPerf != null && avgPerf < 75
               ? `🟡 Overall performance is moderate (avg ${avgPerf}). Address LCP, unused JS, and missing Schema.${coverageWarning ? ` ${coverageWarning}` : ''}`
-              : `🟢 Overall performance is good (avg ${avgPerf}). Maintain current level, monitor CLS and INP.${coverageWarning ? ` ${coverageWarning}` : ''}`)
+              : `🟢 Overall performance is good (avg ${avgPerf}). Keep it up and keep monitoring CLS and INP.${coverageWarning ? ` ${coverageWarning}` : ''}`)
 
   const resourceEstimate = lighthouseSuccessCount === 0
     ? (locale === 'zh'

@@ -798,7 +798,7 @@ function App(): React.JSX.Element {
                 {progress?.type === 'crawl' 
                   ? t(uiLocale, 'crawling') 
                   : progress?.type === 'url-check'
-                    ? (uiLocale === 'zh' ? '檢查 URL 狀態' : 'Checking URL Status')
+                    ? (uiLocale === 'zh' ? '檢查網址狀態' : 'Checking URL Status')
                     : t(uiLocale, 'analyzing')}
               </h2>
               {isRunning && (
@@ -810,8 +810,8 @@ function App(): React.JSX.Element {
             <p className="section-guide" style={{ marginBottom: 12 }}>
               {progress?.type === 'url-check'
                 ? (uiLocale === 'zh' 
-                    ? '正在檢查 URL 的 HTTP 狀態碼和重定向…' 
-                    : 'Checking HTTP status codes and redirects for URLs...')
+                    ? '正在檢查網址的 HTTP 狀態碼與重新導向…'
+                    : 'Checking HTTP status codes and redirects...')
                 : t(uiLocale, 'runningGuide')}
             </p>
 
@@ -830,7 +830,7 @@ function App(): React.JSX.Element {
                     progress?.type === 'crawl' 
                       ? t(uiLocale, 'crawling') 
                       : progress?.type === 'url-check'
-                        ? (uiLocale === 'zh' ? '檢查 URL' : 'Checking URLs')
+                        ? (uiLocale === 'zh' ? '檢查網址' : 'Checking URLs')
                         : t(uiLocale, 'analyzing')
                   }
                   aria-valuenow={progressPct}
